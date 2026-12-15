@@ -28,7 +28,6 @@ let saveToastTimer = 0;
 let toastTimer = 0;
 let lastAttack = 0;
 let skillCooldowns = [0, 0];
-let soundEnabled = false;
 let lastTime = performance.now();
 const inventory = createInventory(saved.inventory || {});
 const quests = hydrateQuests(saved.quests);
@@ -196,6 +195,7 @@ function selectClass(id) {
   saved.classId = id;
   saved.player = null;
   enterRealm(realmIndex);
+  setSkillLabels();
   document.querySelector("#class-modal").classList.add("hidden");
   showToast(`${player.data.name}: sua jornada começa!`);
   persist(true);
@@ -204,6 +204,8 @@ function selectClass(id) {
 function setRealm(index) {
   if (!Number.isInteger(index) || index < 0 || index >= REALMS.length) return;
   if (index === realmIndex) return;
+  saved.player = persistentState().player;
+  saved.classId = classId;
   saved.realmIndex = index;
   enterRealm(index);
   showToast(`Você chegou a ${REALMS[index].name}.`);
@@ -256,6 +258,13 @@ function interact() {
 function isModalOpen() {
   return !document.querySelector("#class-modal").classList.contains("hidden") ||
     !document.querySelector("#game-panel").classList.contains("hidden");
+}
+
+function setSkillLabels() {
+  document.querySelector("#skill-one-name").textContent = player.data.skillOne;
+  document.querySelector("#skill-one-icon").textContent = player.data.iconOne;
+  document.querySelector("#skill-two-name").textContent = player.data.skillTwo;
+  document.querySelector("#skill-two-icon").textContent = player.data.iconTwo;
 }
 
 function openPanel(tab = "inventory") {
@@ -339,11 +348,6 @@ document.querySelectorAll(".tab").forEach((tab) => tab.addEventListener("click",
 document.querySelector("#game-panel").addEventListener("click", (event) => {
   if (event.target.id === "game-panel") closePanel();
 });
-document.querySelector("#sound-toggle").addEventListener("click", (event) => {
-  soundEnabled = !soundEnabled;
-  event.currentTarget.style.color = soundEnabled ? "#f0d7a1" : "";
-  showToast(soundEnabled ? "Som ativado." : "Som desativado.");
-});
 canvas.addEventListener("click", attack);
 
 window.addEventListener("keydown", (event) => {
@@ -383,8 +387,5 @@ function animate(now) {
 }
 
 enterRealm(realmIndex);
-document.querySelector("#skill-one-name").textContent = player.data.skillOne;
-document.querySelector("#skill-one-icon").textContent = player.data.iconOne;
-document.querySelector("#skill-two-name").textContent = player.data.skillTwo;
-document.querySelector("#skill-two-icon").textContent = player.data.iconTwo;
+setSkillLabels();
 requestAnimationFrame(animate);

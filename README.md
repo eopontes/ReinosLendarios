@@ -26,6 +26,6 @@ Escolha entre Guerreiro, Arcanista e Domador de Feras. Derrote inimigos para gan
 
 ## Publicar no GitHub Pages
 
-O repositório pode ser publicado como um site estático: nas configurações do GitHub, abra **Pages**, escolha **Deploy from a branch**, selecione `main` e `/ (root)`. O site ficará disponível no endereço `https://<usuario>.github.io/<repositorio>/`.
+O workflow em `.github/workflows/pages.yml` publica o site a cada atualização da branch `main`. Na primeira publicação, abra **Settings → Pages** no repositório e selecione **GitHub Actions** como fonte. Depois que o workflow terminar, o site ficará disponível em `https://<usuario>.github.io/<repositorio>/`.
 
 O jogo carrega Three.js e a fonte Cinzel/DM Sans por CDN, então é necessária conexão com a internet para esses recursos.
