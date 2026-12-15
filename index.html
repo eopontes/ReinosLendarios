@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#11131b">
+    <meta name="description" content="Explore os sete reinos, enfrente criaturas e descubra seu destino em Reinos Lendários.">
+    <title>Reinos Lendários</title>
+    <link rel="stylesheet" href="./css/style.css">
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <main id="game">
+      <canvas id="world" aria-label="Mundo 3D de Reinos Lendários"></canvas>
+      <div class="vignette" aria-hidden="true"></div>
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Reinos Lendários">
+          <span class="brand-mark">✦</span>
+          <span><strong>REINOS</strong><small>LENDÁRIOS</small></span>
+        </a>
+        <div class="realm-heading"><span class="eyebrow">REGIÃO ATUAL</span><strong id="realm-name">Vale Esmeralda</strong></div>
+        <div class="top-actions">
+          <label class="sr-only" for="realm-select">Escolher reino</label>
+          <select id="realm-select" aria-label="Escolher reino"></select>
+          <button class="icon-button" id="sound-toggle" aria-label="Ativar ou desativar som" title="Som">♫</button>
+          <button class="icon-button" id="menu-toggle" aria-label="Abrir menu">☰</button>
+        </div>
+      </header>
+
+      <section class="player-panel panel">
+        <div class="avatar" id="class-icon">⚔</div>
+        <div class="player-info">
+          <div class="player-title"><strong id="player-name">Aventureiro</strong><span id="level-label">NV. 1</span></div>
+          <div class="meter-label"><span>VIDA</span><span id="health-label">100 / 100</span></div>
+          <div class="meter"><i id="health-bar"></i></div>
+          <div class="meter-label mana-label"><span>ENERGIA</span><span id="mana-label">60 / 60</span></div>
+          <div class="meter mana-meter"><i id="mana-bar"></i></div>
+        </div>
+      </section>
+
+      <section class="quest-panel panel">
+        <div class="panel-kicker"><span class="quest-gem">◆</span> MISSÃO PRINCIPAL</div>
+        <h1 id="quest-title">Ecos da Floresta</h1>
+        <p id="quest-description">Derrote as criaturas corrompidas que ameaçam o vale.</p>
+        <div class="quest-progress"><span id="quest-progress-text">0 / 3 criaturas</span><span id="quest-reward">✦ 120 XP</span></div>
+        <div class="progress-track"><i id="quest-progress-bar"></i></div>
+      </section>
+
+      <div class="world-title" aria-live="polite">
+        <span class="world-rule"></span>
+        <strong id="world-title">VALE ESMERALDA</strong>
+        <span class="world-rule"></span>
+      </div>
+
+      <div class="crosshair" aria-hidden="true"><span></span></div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+      <div class="controls-hint">
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> mover</span>
+        <span><kbd>ARRASTE</kbd> câmera</span>
+        <span><kbd>CLIQUE</kbd> atacar</span>
+        <span><kbd>E</kbd> interagir</span>
+      </div>
+
+      <section class="hotbar" aria-label="Habilidades">
+        <button class="skill-slot selected" id="attack-button" title="Ataque básico — clique esquerdo">
+          <span class="keycap">BOTÃO ESQ.</span><span class="skill-icon">⚔</span><span class="skill-name">Golpe</span>
+        </button>
+        <button class="skill-slot" id="skill-one" title="Habilidade — tecla Q">
+          <span class="keycap">Q</span><span class="skill-icon" id="skill-one-icon">✦</span><span class="skill-name" id="skill-one-name">Investida</span>
+        </button>
+        <button class="skill-slot" id="skill-two" title="Habilidade — tecla E">
+          <span class="keycap">E</span><span class="skill-icon" id="skill-two-icon">◈</span><span class="skill-name" id="skill-two-name">Rugido</span>
+        </button>
+        <button class="skill-slot potion-slot" id="potion-button" title="Usar poção — tecla 1">
+          <span class="keycap">1</span><span class="skill-icon">⚗</span><span class="skill-name">Poção <b id="potion-count">3</b></span>
+        </button>
+        <button class="book-button" id="inventory-toggle" title="Inventário e talentos">▤<span>Inventário</span></button>
+      </section>
+
+      <aside class="right-rail">
+        <div class="mini-map panel">
+          <div class="map-heading"><span>MAPA</span><span class="map-live">●</span></div>
+          <div class="map-art"><span class="map-grid"></span><i class="map-player">▲</i><i class="map-marker">◆</i><span class="map-compass">N</span></div>
+          <div class="map-location" id="map-location">Vale Esmeralda</div>
+        </div>
+        <div class="objective-chip"><span>✦</span><span id="objective-count">0 / 7 reinos</span></div>
+      </aside>
+
+      <section class="modal-backdrop" id="class-modal">
+        <div class="modal class-dialog">
+          <div class="modal-kicker">SUA LENDA COMEÇA AGORA</div>
+          <h2>Escolha seu caminho</h2>
+          <p>Seu destino está ligado à classe que escolher. Você poderá mudar de reino a qualquer momento.</p>
+          <div class="class-choices">
+            <button class="class-card" data-class="warrior">
+              <span class="class-art warrior-art">⚔</span><strong>Guerreiro</strong><small>Resistente e poderoso. Especialista em combate corpo a corpo.</small><span class="class-perk">Q · Investida &nbsp; E · Rugido</span>
+            </button>
+            <button class="class-card" data-class="mage">
+              <span class="class-art mage-art">✧</span><strong>Arcanista</strong><small>Canaliza energia antiga em explosões mágicas devastadoras.</small><span class="class-perk">Q · Orbe arcano &nbsp; E · Nova</span>
+            </button>
+            <button class="class-card" data-class="ranger">
+              <span class="class-art ranger-art">♧</span><strong>Domador de Feras</strong><small>Luta ao lado de um companheiro e conhece os segredos da natureza.</small><span class="class-perk">Q · Flecha &nbsp; E · Companheiro</span>
+            </button>
+          </div>
+          <div class="modal-footnote">PROGRESSO SALVO AUTOMATICAMENTE NESTE DISPOSITIVO</div>
+        </div>
+      </section>
+
+      <section class="modal-backdrop hidden" id="game-panel">
+        <div class="modal game-dialog">
+          <button class="close-button" id="close-panel" aria-label="Fechar">×</button>
+          <div class="modal-kicker">DIÁRIO DO AVENTUREIRO</div>
+          <h2 id="panel-title">Inventário</h2>
+          <nav class="tabs">
+            <button class="tab active" data-tab="inventory">Inventário</button>
+            <button class="tab" data-tab="talents">Talentos <span id="talent-points">0</span></button>
+            <button class="tab" data-tab="quests">Missões</button>
+          </nav>
+          <div class="tab-content" id="tab-content"></div>
+        </div>
+      </section>
+
+      <div class="save-indicator" id="save-indicator">✓ Progresso salvo</div>
+    </main>
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
